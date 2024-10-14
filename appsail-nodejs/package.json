@@ -1,8 +1,9 @@
 {
   "name": "scholarship-api",
   "version": "1.0.0",
-  "description": "",
+  "description": "Sample AppSail application with NodeJS and express framework.",
   "main": "index.js",
+  "type": "module",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
   },
@@ -11,13 +12,12 @@
     "url": "git+ssh://git@bitbucket.org/benjarmc/scholarship-api.git"
   },
   "author": "",
-  "license": "MIT",
   "bugs": {
     "url": "https://bitbucket.org/benjarmc/scholarship-api/issues"
   },
   "homepage": "https://bitbucket.org/benjarmc/scholarship-api#readme",
   "dependencies": {
-    "express": "^4.21.1",
+    "express": "^4.18.2",
     "zcatalyst-sdk-node": "^2.5.1"
   }
 }
