@@ -3,7 +3,6 @@
   "version": "0.0.1",
   "description": "Sample AppSail application with NodeJS and express framework.",
   "main": "index.js",
-  "type": "module",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
   },
@@ -20,6 +19,13 @@
   },
   "homepage": "https://github.com/catalystbyzoho/appsail-nodejs#readme",
   "dependencies": {
-    "express": "^4.18.2"
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.18.2",
+    "joi": "^17.13.3",
+    "jsonwebtoken": "^9.0.2",
+    "moment-timezone": "^0.5.46",
+    "zcatalyst-sdk-node": "^2.5.1"
   }
 }
