@@ -7,11 +7,11 @@ const moment = require('moment-timezone')
 
 exports.update = async (req, res) => {
 
-    const userId = req.params.userId
+    const studentId = req.params.studentId
 
     try {
         const catalystApp = catalyst.initialize(req)
-        const student = await catalystApp.zcql().executeZCQLQuery("Select * from students where userId = '" + userId + "'").then(res => {
+        const student = await catalystApp.zcql().executeZCQLQuery("Select * from students where ROWID = '" + studentId + "'").then(res => {
             return res
         }).catch(err => {
             return res.status(400).json({ error: "An error occurred while trying to search for the student" });
@@ -26,7 +26,7 @@ exports.update = async (req, res) => {
 
             const query = queryString.substring(0, queryString.length - 1)
 
-            const uStudent = await catalystApp.zcql().executeZCQLQuery("Update students set " + query + " where userId = '" + userId + "'").then(res => {
+            const uStudent = await catalystApp.zcql().executeZCQLQuery("Update students set " + query + " where ROWID = '" + studentId + "'").then(res => {
                 return res
             }).catch(err => {
                 return res.status(400).json({ error: "An error occurred while trying to update the record" });

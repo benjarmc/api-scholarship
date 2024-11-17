@@ -45,6 +45,22 @@ exports.signIn = async (req, res) => {
             return res.status(400).json({ message: 'Incorrect password' });
         }
 
+        let detailUser;
+
+        if (userEmail[0].users.type == "student") {
+            detailUser = await catalystApp.zcql().executeZCQLQuery("Select * from students where userId = '" + userEmail[0].users.ROWID + "'").then(res => {
+                return res[0].students.ROWID
+            }).catch(err => {
+                return err
+            })
+        } else {
+            detailUser = await catalystApp.zcql().executeZCQLQuery("Select * from schools where userId = '" + userEmail[0].users.ROWID + "'").then(res => {
+                return res[0].schools.ROWID
+            }).catch(err => {
+                return err
+            })
+        }
+
         const token = jwt.sign({ id: userEmail[0].users.ROWID }, process.env.JWT_SECRET, { expiresIn: '1h' });
 
         const today = new Date(Date.now() + 3600000)
@@ -57,8 +73,11 @@ exports.signIn = async (req, res) => {
             return res.status(400).json({ error: "An error occurred while registering the token" });
         })
 
+        console.log(detailUser)
         res.json({
             token,
+            userId: userEmail[0].users.ROWID,
+            detailId: detailUser,
             email: userEmail[0].users.email,
             firstname: userEmail[0].users.firstname,
             lastname: userEmail[0].users.lastname,
@@ -95,7 +114,7 @@ exports.signUp = async (req, res) => {
         const salt = await bcrypt.genSalt(10);
         const ePass = await bcrypt.hash(password, salt);
 
-        const newUser = await catalystApp.zcql().executeZCQLQuery("INSERT INTO users (password, email, type, firstname, lastname) VALUES ('" + ePass + "', '" + email + "', '" + type + "', '" + firstname + "', '" + lastname +"')").then(res => {
+        const newUser = await catalystApp.zcql().executeZCQLQuery("INSERT INTO users (password, email, type, firstname, lastname) VALUES ('" + ePass + "', '" + email + "', '" + type + "', '" + firstname + "', '" + lastname + "')").then(res => {
             return res
         }).catch(err => {
             return res.status(400).json({ error: "An error occurred while registering user" });

@@ -4,6 +4,6 @@ const authMiddleware = require('../middlewares/authMiddleware');
 
 const router = express.Router();
 
-router.put('/:userId', authMiddleware, studentController.update);
+router.put('/:studentId', authMiddleware, studentController.update);
 
 module.exports = router;

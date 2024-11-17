@@ -3,6 +3,8 @@ const userRoutes = require('./routes/userRoutes');
 const authRoutes = require('./routes/authRoutes');
 const schoolRoutes = require('./routes/schoolRoutes');
 const studentRoutes = require('./routes/studentRoutes');
+const scholarshipRoutes = require('./routes/scholarshipRoutes');
+
 const dotenv = require('dotenv');
 const cors = require('cors')
 
@@ -18,6 +20,8 @@ app.use('/api/users', userRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/school', schoolRoutes);
 app.use('/api/student', studentRoutes);
+app.use('/api/scholarship', scholarshipRoutes);
+
 
 
 

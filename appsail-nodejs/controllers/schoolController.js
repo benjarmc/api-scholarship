@@ -6,11 +6,11 @@ const jwt = require('jsonwebtoken');
 const moment = require('moment-timezone')
 
 exports.update = async (req, res) => {
-    const userId = req.params.userId
+    const schoolId = req.params.schoolId
 
     try {
         const catalystApp = catalyst.initialize(req)
-        const school = await catalystApp.zcql().executeZCQLQuery("Select * from schools where userId = '" + userId + "'").then(res => {
+        const school = await catalystApp.zcql().executeZCQLQuery("Select * from schools where ROWID = '" + schoolId + "'").then(res => {
             return res
         }).catch(err => {
             return res.status(400).json({ error: "An error occurred while trying to search for the school" });
@@ -25,7 +25,7 @@ exports.update = async (req, res) => {
 
             const query = queryString.substring(0, queryString.length - 1)
 
-            const uSchool = await catalystApp.zcql().executeZCQLQuery("Update schools set " + query + " where userId = '" + userId + "'").then(res => {
+            const uSchool = await catalystApp.zcql().executeZCQLQuery("Update schools set " + query + " where ROWID = '" + schoolId + "'").then(res => {
                 return res
             }).catch(err => {
                 return res.status(400).json({ error: "An error occurred while trying to update the record" });
