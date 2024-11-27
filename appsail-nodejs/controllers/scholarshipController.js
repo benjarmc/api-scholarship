@@ -17,7 +17,7 @@ const scholarshipSchema = Joi.object({
     university: Joi.string().required().messages({
         'string.empty': 'The University is required',
     }),
-    value: Joi.number().required().messages({
+    valueData: Joi.number().required().messages({
         'string.empty': 'The value is required',
     }),
     quantity: Joi.number().required().messages({
@@ -45,7 +45,7 @@ exports.create = async (req, res) => {
     }
 
     try {
-        let { schoolId, name, description, university, value, quantity, dueDate, city, state, country } = value
+        let { schoolId, name, description, university, valueData, quantity, dueDate, city, state, country } = value
 
         const catalystApp = catalyst.initialize(req)
 
@@ -59,30 +59,32 @@ exports.create = async (req, res) => {
             return res.status(400).json({ error: 'Schoolid does not exist' })
         }
 
-        const newScholarship = await catalystApp.zcql().executeZCQLQuery("INSERT INTO scholarships (schoolId, name, description, university, value, quantity, dueDate, city, state, country) VALUES ('" + schoolId + "', '" + name + "', '" + description + "', '" + university + "', " + value + ", " + quantity + ", '" + dueDate + "', '" + city + "', '" + state + "', '" + country + "')").then(res => {
+        const newScholarship = await catalystApp.zcql().executeZCQLQuery("INSERT INTO scholarships (schoolId, name, description, university, value, quantity, dueDate, city, state, country) VALUES ('" + schoolId + "', '" + name + "', '" + description + "', '" + university + "', " + valueData + ", " + quantity + ", '" + dueDate + "', '" + city + "', '" + state + "', '" + country + "')").then(res => {
             return res
         }).catch(err => {
-            return res.status(400).json({ error: "An error occurred while registering scholarship" });
+            res.status(400).json({ error: "An error occurred while registering scholarship" });
         })
+        console.log(newScholarship)
 
-        if (newUser.length > 0) {
-            return res.status(201).json({
-                name: newUser[0].users.name,
-                description: newUser[0].users.description,
-                university: newUser[0].users.university,
-                value: newUser[0].users.value,
-                quantity: newUser[0].users.quantity,
-                dueDate: newUser[0].users.dueDate,
-                city: newUser[0].users.city,
-                state: newUser[0].users.state,
-                country: newUser[0].users.country,
+        if (newScholarship.length > 0) {
+            res.status(201).json({
+                name: newScholarship[0].scholarships.name,
+                description: newScholarship[0].scholarships.description,
+                university: newScholarship[0].scholarships.university,
+                value: newScholarship[0].scholarships.value,
+                quantity: newScholarship[0].scholarships.quantity,
+                dueDate: newScholarship[0].scholarships.dueDate,
+                city: newScholarship[0].scholarships.city,
+                state: newScholarship[0].scholarships.state,
+                country: newScholarship[0].scholarships.country,
             });
         } else {
-            return res.status(400).json({ error: "An error occurred while registering scholarship" });
+            res.status(400).json({ error: "An error occurred while registering scholarship" });
         }
 
 
     } catch (error) {
+        console.log(error)
         res.status(500).json({ message: 'Internal server error' });
     }
 }
@@ -97,7 +99,7 @@ exports.update = async (req, res) => {
     }
 
     try {
-        let { schoolId, name, description, university, value, quantity, dueDate, city, state, country } = value
+        let { schoolId, name, description, university, valueData, quantity, dueDate, city, state, country } = value
 
         const catalystApp = catalyst.initialize(req)
         const scholarship = await catalystApp.zcql().executeZCQLQuery("Select * from scholarships where ROWID = '" + scholarshipId + "'").then(res => {
@@ -107,7 +109,7 @@ exports.update = async (req, res) => {
         })
 
         if (scholarship.length > 0) {
-            const uScholarship = await catalystApp.zcql().executeZCQLQuery("Update scholarships set name = '" + name + "', description = '" + description + "', university = '" + university + "', value = " + value + ", quantity = " + quantity + ", dueDate = '" + dueDate + "', city = '" + city + "', state = '" + state + "', country = '" + country + "' where ROWID = '" + scholarshipId + "'").then(res => {
+            const uScholarship = await catalystApp.zcql().executeZCQLQuery("Update scholarships set name = '" + name + "', description = '" + description + "', university = '" + university + "', value = " + valueData + ", quantity = " + quantity + ", dueDate = '" + dueDate + "', city = '" + city + "', state = '" + state + "', country = '" + country + "' where ROWID = '" + scholarshipId + "'").then(res => {
                 return res
             }).catch(err => {
                 return res.status(400).json({ error: "An error occurred while trying to update the record" });

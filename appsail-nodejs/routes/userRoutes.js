@@ -10,4 +10,5 @@ router.get('', userController.getUsers);
 
 router.get('/:id', userController.getUserById);
 
+router.put('/:id', userController.update)
 module.exports = router;

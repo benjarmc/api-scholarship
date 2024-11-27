@@ -24,10 +24,10 @@ exports.update = async (req, res) => {
             }
 
             const query = queryString.substring(0, queryString.length - 1)
-
             const uSchool = await catalystApp.zcql().executeZCQLQuery("Update schools set " + query + " where ROWID = '" + schoolId + "'").then(res => {
                 return res
             }).catch(err => {
+
                 return res.status(400).json({ error: "An error occurred while trying to update the record" });
             })
 
