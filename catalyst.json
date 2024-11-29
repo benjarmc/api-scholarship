@@ -1,7 +1,7 @@
 {
   "appsail": [
     {
-      "source": "/Users/sergioaquino/Documents/localhost/html/scholarship-api/appsail-nodejs",
+      "source": "/Users/benjarmc/localhost/node/scholarship-api/appsail-nodejs",
       "name": "scholarship-api"
     }
   ]
