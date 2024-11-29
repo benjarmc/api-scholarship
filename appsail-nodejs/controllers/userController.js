@@ -22,11 +22,86 @@ exports.getUserById = async (req, res) => {
     const userParams = req.params;
 
     const user = await catalystApp.zcql().executeZCQLQuery("Select * from users where ROWID = '" + userParams.id + "'").then(res => {
-        console.log(res)
         return res
     }).catch(err => {
-        return err
+        return res.status(400).json({ error: "An error occurred while trying to search for the user" });
     })
+    let dataResponse = {}
+    if (user.length > 0) {
+        const userData = user[0].users;
+        dataResponse = {
+            firstname: userData.firstname,
+            lastname: userData.lastname,
+            email: userData.email,
+            phone: userData.phone
+        }
 
-    res.send(user)
+        if (userData.type == "school") {
+            const school = await catalystApp.zcql().executeZCQLQuery("Select * from schools where userId = '" + userData.ROWID + "'").then(res => {
+                return res
+            }).catch(err => {
+                return res.status(400).json({ error: "An error occurred while trying to search for the user" });
+            })
+
+            if (school.length > 0) {
+                const schoolData = school[0].schools
+                dataResponse["country"] = schoolData.country
+                dataResponse["cvv"] = schoolData.cvv
+                dataResponse["university"] = schoolData.university
+                dataResponse["cardNumber"] = schoolData.cardNumber
+                dataResponse["expirationDate"] = schoolData.expirationDate
+
+
+            }
+        } else {
+
+        }
+    }
+
+
+
+    res.send(dataResponse)
+}
+
+exports.update = async (req, res) => {
+    const userId = req.params.id
+
+    try {
+        const catalystApp = catalyst.initialize(req)
+        const user = await catalystApp.zcql().executeZCQLQuery("Select * from users where ROWID = '" + userId + "'").then(res => {
+            return res
+        }).catch(err => {
+            return res.status(400).json({ error: "An error occurred while trying to search for the user" });
+        })
+
+        if (user.length > 0) {
+            let queryString = "";
+
+            for (let prop in req.body) {
+                queryString = queryString + prop + "='" + req.body[prop] + "',"
+            }
+
+            const query = queryString.substring(0, queryString.length - 1)
+
+            const uUser = await catalystApp.zcql().executeZCQLQuery("Update users set " + query + " where ROWID = '" + userId + "'").then(res => {
+                return res
+            }).catch(err => {
+                return res.status(400).json({ error: "An error occurred while trying to update the record" });
+            })
+
+            if (uUser.length > 0) {
+                return res.status(201).json({ message: "Record updated successfully" })
+            } else {
+                return res.status(400).json({ error: "An error occurred while trying to update the record" });
+            }
+
+        } else {
+            return res.status(400).json({ error: 'The user does not exist' })
+        }
+
+
+    } catch (err) {
+        console.error('Error en el servidor:', err);
+        res.status(500).json({ message: 'Internal server error' });
+    }
 }

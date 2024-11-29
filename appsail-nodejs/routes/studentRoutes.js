@@ -6,4 +6,6 @@ const router = express.Router();
 
 router.put('/:studentId', authMiddleware, studentController.update);
 
+router.get('', authMiddleware, studentController.getCount);
+
 module.exports = router;
