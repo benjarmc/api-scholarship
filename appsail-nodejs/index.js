@@ -4,14 +4,15 @@ const authRoutes = require('./routes/authRoutes');
 const schoolRoutes = require('./routes/schoolRoutes');
 const studentRoutes = require('./routes/studentRoutes');
 const scholarshipRoutes = require('./routes/scholarshipRoutes');
+const countryRoutes = require('./routes/countryRoutes');
 
 const dotenv = require('dotenv');
-
+const cors = require('cors')
 dotenv.config();
 
 const app = express();
 const port = process.env.X_ZOHO_CATALYST_LISTEN_PORT || 9000;
-
+app.use(cors())
 
 app.use(express.json());
 app.use('/api/users', userRoutes);
@@ -19,6 +20,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/school', schoolRoutes);
 app.use('/api/student', studentRoutes);
 app.use('/api/scholarship', scholarshipRoutes);
+app.use('/api/country', countryRoutes);
+
 
 
 app.get('/', (req, res) => {

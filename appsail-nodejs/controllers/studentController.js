@@ -81,3 +81,35 @@ exports.getCount = async (req, res) => {
         console.log(err)
     }
 }
+
+exports.searchStudents = async (req, res) => {
+    try {
+        const catalystApp = catalyst.initialize(req)
+
+        let queryString = "";
+        console.log(req.body.length)
+        for (let prop in req.body) {
+            queryString = queryString + prop + "='" + req.body[prop] + "',"
+        }
+
+        const query = queryString.substring(0, queryString.length - 1)
+
+        /*if (uStudent.length > 0) {
+            return res.status(201).json({ message: "Record updated successfully" })
+        } else {
+            return res.status(400).json({ error: "An error occurred while trying to update the record" });
+        }*/
+
+        const student = await catalystApp.zcql().executeZCQLQuery("Select * from students where ROWID = '" + studentId + "'").then(res => {
+            return res
+        }).catch(err => {
+            return res.status(400).json({ error: "An error occurred while trying to search for the student" });
+        })
+
+
+
+    } catch (err) {
+        console.error('Error en el servidor:', err);
+        res.status(500).json({ message: 'Internal server error' });
+    }
+}

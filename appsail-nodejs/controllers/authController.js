@@ -5,6 +5,7 @@ const Joi = require('joi');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const moment = require('moment-timezone')
+const axios = require('axios')
 
 const userSchema = Joi.object({
     firstname: Joi.string().required().messages({
@@ -167,5 +168,20 @@ exports.signUp = async (req, res) => {
     } catch (error) {
         res.status(500).json({ message: 'Internal server error' });
     }
+}
+
+exports.test = async (req, res) => {
+
+        const headers = { 'Content-Type': 'application/json', 'Accept': 'application/json', 'Access-Control-Allow-Origin': '*' };
+
+        await axios.get(`http://battuta.medunes.net/api/country/all/?key=00000000000000000000000000000000`, { headers })
+            .then(response => {
+                return res.status(201).json(response.data); // Maneja la respuesta aquí
+            })
+            .catch(error => {
+                return res.status(400).json({error})
+                console.error('Hubo un problema con la solicitud axios:', error); // Maneja el error aquí
+            });
+        
 }
 

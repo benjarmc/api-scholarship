@@ -8,4 +8,6 @@ router.put('/:studentId', authMiddleware, studentController.update);
 
 router.get('', authMiddleware, studentController.getCount);
 
+router.post('/search', authMiddleware, studentController.searchStudents);
+
 module.exports = router;

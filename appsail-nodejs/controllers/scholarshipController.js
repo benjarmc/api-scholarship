@@ -177,3 +177,74 @@ exports.getById = async (req, res) => {
 
     }
 }
+
+exports.getCount = async (req, res) => {
+    try {
+        const padL = (nr, len = 2, chr = `0`) => `${nr}`.padStart(2, chr);
+
+        //To date sin formatear
+        const today = new Date(Date.now())
+        //To date se formatea con el formato aceptado para la consulta
+        const toDate = `${today.getFullYear()}-${(padL(today.getMonth() + 1))}-${padL(today.getDate())} ${padL(today.getHours())}:${padL(today.getMinutes())}:${padL(today.getSeconds())}`
+
+        //From date sin formatear, se resta un mes a la fecha actual
+        const dateMonth = new Date(moment(today).subtract(1, 'M').format())
+
+        //From date se formatea con el formato aceptado para la consulta
+        const fromDate = `${dateMonth.getFullYear()}-${(padL(dateMonth.getMonth() + 1))}-${padL(dateMonth.getDate())} ${padL(dateMonth.getHours())}:${padL(dateMonth.getMinutes())}:${padL(dateMonth.getSeconds())}`
+
+        const catalystApp = catalyst.initialize(req)
+        const scholarships = await catalystApp.zcql().executeZCQLQuery("Select * from scholarships where CREATEDTIME BETWEEN '" + fromDate + "' AND '" + toDate + "';").then(res => {
+            return res
+        }).catch(err => {
+            return res.status(400).json({ error: "An error occurred while trying to search for the scholarship" });
+        })
+
+        if (scholarships.length > 0) {
+            return res.status(201).json({ scholarships })
+        } else {
+            return res.status(201).json({ scholarships: [] })
+        }
+    } catch (err) {
+        console.log(err)
+    }
+}
+
+exports.search = async (req, res) => {
+    try {
+        let queryString = ''
+        for (let prop in req.body) {
+            if (prop == "value" || prop == "quantity") {
+                queryString = queryString + prop + " <= '" + req.body[prop] + "' AND "
+            } else if (prop == "country") {
+                queryString = queryString + prop + " = '" + req.body[prop] + "' AND "
+            } else if (prop == "dueDate") {
+                queryString = queryString + prop + " >= '" + req.body[prop] + "' AND "
+            }
+
+        }
+        let scholarships;
+        if (queryString != '') {
+            const query = queryString.substring(0, queryString.length - 4)
+
+            const catalystApp = catalyst.initialize(req)
+            scholarships = await catalystApp.zcql().executeZCQLQuery("Select * from scholarships WHERE " + query).then(res => {
+                return res
+            }).catch(err => {
+                return res.status(400).json({ error: "An error occurred while trying to search for the scholarship" });
+            })
+        }
+
+
+        if (scholarships.length > 0) {
+            const mapSc = scholarships.map((sc) => {
+                return sc.scholarships
+            })
+            return res.status(200).json(mapSc)
+        } else {
+            return res.status(200).json([]);
+        }
+    } catch (error) {
+
+    }
+}

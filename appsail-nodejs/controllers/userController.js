@@ -54,7 +54,36 @@ exports.getUserById = async (req, res) => {
 
             }
         } else {
+            const student = await catalystApp.zcql().executeZCQLQuery("Select * from students where userId = '" + userData.ROWID + "'").then(res => {
+                return res
+            }).catch(err => {
+                return res.status(400).json({ error: "An error occurred while trying to search for the user" });
+            })
 
+            if (student.length > 0) {
+                const studentData = student[0].students
+                dataResponse["birthdate"] = studentData.birthdate
+                dataResponse["country"] = studentData.country
+                dataResponse["gender"] = studentData.gender
+                dataResponse["fundingSource"] = studentData.fundingSource
+                dataResponse["age"] = studentData.age
+                dataResponse["studyArea"] = studentData.studyArea
+                dataResponse["grades"] = studentData.grades
+                dataResponse["studyLevel"] = studentData.studyLevel
+                dataResponse["studyState"] = studentData.studyState
+                dataResponse["studyCountry"] = studentData.studyCountry
+                dataResponse["nickname"] = studentData.nickname
+                dataResponse["latestCompleted"] = studentData.latestCompleted
+                dataResponse["english"] = studentData.english
+                dataResponse["testScore"] = studentData.testScore
+                dataResponse["major"] = studentData.major
+                dataResponse["studyState"] = studentData.studyState
+                dataResponse["firstSchool"] = studentData.firstSchool
+                dataResponse["secondSchool"] = studentData.secondSchool
+                dataResponse["thirdSchool"] = studentData.thirdSchool
+
+
+            }
         }
     }
 

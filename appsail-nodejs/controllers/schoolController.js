@@ -47,3 +47,25 @@ exports.update = async (req, res) => {
         res.status(500).json({ message: 'Internal server error' });
     }
 }
+
+exports.getAll = async (req, res) => {
+    try {
+        const catalystApp = catalyst.initialize(req)
+        const schools = await catalystApp.zcql().executeZCQLQuery("Select * from schools").then(res => {
+            return res
+        }).catch(err => {
+            return res.status(400).json({ error: "An error occurred while trying to search for the schools" });
+        })
+
+        if (schools.length > 0) {
+            const mapSc = schools.map((sc) => {
+                return sc.schools
+            })
+            return res.status(200).json(mapSc)
+        } else {
+            return res.status(200).json([]);
+        }
+    } catch (error) {
+
+    }
+}

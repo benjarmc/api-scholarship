@@ -7,4 +7,8 @@ router.post('/signup', authController.signUp);
 
 router.post('/signin', authController.signIn);
 
+
+router.get('/test', authController.test)
+
+
 module.exports = router;
