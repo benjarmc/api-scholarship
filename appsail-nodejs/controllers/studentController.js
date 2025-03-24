@@ -73,9 +73,9 @@ exports.getCount = async (req, res) => {
         })
 
         if (students.length > 0) {
-            return res.status(201).json({ students })
+            return res.status(201).json({ count: students.length })
         } else {
-            return res.status(201).json({ students: [] })
+            return res.status(201).json({ count: 0 })
         }
     } catch (err) {
         console.log(err)
@@ -85,26 +85,49 @@ exports.getCount = async (req, res) => {
 exports.searchStudents = async (req, res) => {
     try {
         const catalystApp = catalyst.initialize(req)
-
         let queryString = "";
-        console.log(req.body.length)
         for (let prop in req.body) {
-            queryString = queryString + prop + "='" + req.body[prop] + "',"
+            if (prop == "age") {
+                let queryIn = req.body[prop].map((subject) => {
+                    console.log(subject)
+                    if (subject == 18) {
+                        console.log("SIIIII")
+                        return "'10', '11', '12', '13', '14', '15', '16', '17', '18'"
+                    } else if (subject == 55) {
+                        return "'55', '56', '57', '58', '59', '60', '61', '62', '63', '64', '65', '66', '67', '68', '69', '70', '71', '72', '73', '74', '75', '76', '77', '78', '79', '80', '81', '82', '83', '84', '85', '86', '87', '88', '89', '90'"
+                    } else {
+                        return "'" + subject + "'"
+                    }
+
+                })
+
+                const queryInFormat = "(" + queryIn.toString() + ")"
+                queryString = queryString + prop + " IN " + queryInFormat + " AND "
+
+            } else {
+                let queryIn = req.body[prop].map((subject) => {
+                    return "'" + subject + "'"
+                })
+
+                const queryInFormat = "(" + queryIn.toString() + ")"
+                queryString = queryString + prop + " IN " + queryInFormat + " AND "
+            }
         }
 
-        const query = queryString.substring(0, queryString.length - 1)
-
-        /*if (uStudent.length > 0) {
-            return res.status(201).json({ message: "Record updated successfully" })
+        let students;
+        if (queryString != '') {
+            const query = queryString.substring(0, queryString.length - 4)
+            console.log(query)
+            const catalystApp = catalyst.initialize(req)
+            students = await catalystApp.zcql().executeZCQLQuery("Select * from students WHERE " + query).then(response => {
+                return res.status(200).json({ count: response.length })
+            }).catch(err => {
+                console.log(err)
+                return res.status(200).json({ error: "An error occurred while trying to search for the students" });
+            })
         } else {
-            return res.status(400).json({ error: "An error occurred while trying to update the record" });
-        }*/
-
-        const student = await catalystApp.zcql().executeZCQLQuery("Select * from students where ROWID = '" + studentId + "'").then(res => {
-            return res
-        }).catch(err => {
-            return res.status(400).json({ error: "An error occurred while trying to search for the student" });
-        })
+            return res.status(200).json({ count: 0 })
+        }
 
 
 

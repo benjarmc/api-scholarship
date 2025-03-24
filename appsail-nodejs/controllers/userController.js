@@ -2,6 +2,10 @@ const catalyst = require('zcatalyst-sdk-node');
 const express = require("express");
 const app = express();
 const Joi = require('joi');
+const axios = require('axios')
+const tokenController = require('./tokenController');
+
+const FormData = require('form-data')
 
 exports.getUsers = async (req, res) => {
     const catalystApp = catalyst.initialize(req)
@@ -81,6 +85,7 @@ exports.getUserById = async (req, res) => {
                 dataResponse["firstSchool"] = studentData.firstSchool
                 dataResponse["secondSchool"] = studentData.secondSchool
                 dataResponse["thirdSchool"] = studentData.thirdSchool
+                dataResponse["planStudyArea"] = studentData.planStudyArea
 
 
             }
@@ -134,3 +139,124 @@ exports.update = async (req, res) => {
         res.status(500).json({ message: 'Internal server error' });
     }
 }
+
+exports.saveProfileImage = async (req, res) => {
+    const token = await tokenController.getToken()
+    console.log(token)
+    const userId = req.params.id
+    if (!req.file) {
+        return res.status(200).send({ error: 'No se subió ningún archivo.' });
+    }
+    const catalystApp = catalyst.initialize(req)
+
+    try {
+
+        const formData = new FormData();
+        formData.append('code', req.file.buffer, req.file.originalname);
+        const url = 'https://api.catalyst.zoho.com/baas/v1/project/27625000000009004/folder/27625000000169149/file';
+        const headers = {
+            'Authorization': 'Zoho-oauthtoken ' + token,
+            'Environment': process.env.ENVIRONMENT,
+            'Accept': 'application/vnd.catalyst.v2+json'
+        };
+
+        const response = await axios.post(`${url}`, formData, { headers })
+            .then(save => {
+                return save.data.data; // Maneja la respuesta aquí
+            })
+            .catch(error => {
+                return { error }
+            });
+
+        if (response.hasOwnProperty("id")) {
+            const fileId = response.id
+            const imageExist = await catalystApp.zcql().executeZCQLQuery("Select * from images where userId = '" + userId + "'").then(res => {
+                return res
+            }).catch(err => {
+                return res.status(400).json({ error: "An error occurred while trying to search for the user" });
+            })
+            if (imageExist.length > 0) {
+                const uImage = await catalystApp.zcql().executeZCQLQuery("Update images set fileId = '" + fileId + "' where userId = '" + userId + "'").then(save => {
+                    return res.status(200).send({ message: 'Image saved successfully' });
+                }).catch(err => {
+                    console.log(err)
+                    return res.status(400).json({ error: "An error occurred while trying to update the record" });
+                })
+                this.deleteFile(imageExist[0].images.fileId)
+            } else {
+                const uImage = await catalystApp.zcql().executeZCQLQuery("INSERT INTO images (userId, fileId) VALUES ('" + userId + "', '" + fileId + "')").then(save => {
+                    return res.status(200).send({ message: 'Image saved successfully' });
+                }).catch(err => {
+                    return res.status(400).json({ error: "An error occurred while trying to update the record" });
+                })
+
+            }
+        } else {
+
+        }
+
+    } catch (error) {
+        console.log(error)
+    }
+}
+
+exports.searchImage = async (req, res) => {
+    const userId = req.params.id
+
+    const catalystApp = catalyst.initialize(req)
+
+    const imageExist = await catalystApp.zcql().executeZCQLQuery("Select * from images where userId = '" + userId + "'").then(res => {
+        return res
+    }).catch(err => {
+        return res.status(400).json({ error: "An error occurred while trying to search for the user" });
+    })
+
+    if (imageExist.length > 0) {
+        const fileId = imageExist[0].images.fileId
+        const file = await this.downloadFile(req, fileId)
+        if (file instanceof Buffer) {
+            return res.status(200).send(file)
+        } else {
+            return res.status(200).json({ error: "An error occurred while obtaining the image" })
+        }
+
+    } else {
+        return res.status(200).json({ message: "Does not have a profile image" })
+    }
+}
+
+exports.deleteFile = async (fileId) => {
+    const token = await tokenController.getToken()
+    const url = 'https://api.catalyst.zoho.com/baas/v1/project/27625000000009004/folder/27625000000169149/file/' + fileId;
+    const headers = {
+        'Authorization': 'Zoho-oauthtoken ' + token,
+        'Environment': process.env.ENVIRONMENT,
+    };
+
+    const response = await axios.delete(`${url}`, { headers })
+        .then(response => {
+            console.log("ARCHIVO ELIMINADO")
+            return response.data.data; // Maneja la respuesta aquí
+        })
+        .catch(error => {
+            return { error }
+        });
+}
+
+exports.downloadFile = async (req, fileId) => {
+    const catalystApp = catalyst.initialize(req)
+
+    const fileStore = catalystApp.filestore()
+    const folder = fileStore.folder("27625000000169149")
+
+    const downLoadFile = folder.downloadFile(fileId).then((response) => {
+        return response
+    }).catch((err) => {
+        return { error: "An error occurred while obtaining the image" }
+    })
+
+    return downLoadFile
+
+}
+
+

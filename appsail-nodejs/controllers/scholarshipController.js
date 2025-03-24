@@ -62,9 +62,9 @@ exports.create = async (req, res) => {
         const newScholarship = await catalystApp.zcql().executeZCQLQuery("INSERT INTO scholarships (schoolId, name, description, university, value, quantity, dueDate, city, state, country) VALUES ('" + schoolId + "', '" + name + "', '" + description + "', '" + university + "', " + valueData + ", " + quantity + ", '" + dueDate + "', '" + city + "', '" + state + "', '" + country + "')").then(res => {
             return res
         }).catch(err => {
+            console.log(err)
             res.status(400).json({ error: "An error occurred while registering scholarship" });
         })
-        console.log(newScholarship)
 
         if (newScholarship.length > 0) {
             res.status(201).json({
@@ -214,8 +214,10 @@ exports.search = async (req, res) => {
     try {
         let queryString = ''
         for (let prop in req.body) {
-            if (prop == "value" || prop == "quantity") {
-                queryString = queryString + prop + " <= '" + req.body[prop] + "' AND "
+            if (prop == "value") {
+                if (req.body[prop] < 25000) {
+                    queryString = queryString + prop + " <= '" + req.body[prop] + "' AND "
+                }
             } else if (prop == "country") {
                 queryString = queryString + prop + " = '" + req.body[prop] + "' AND "
             } else if (prop == "dueDate") {

@@ -38,7 +38,6 @@ exports.getCities = async (req, res) => {
 
     await axios.get(`http://battuta.medunes.net/api/city/${countryCode}/search/?region=${regionCode}&key=00000000000000000000000000000000`, { headers })
         .then(response => {
-            console.log(response)
             return res.status(201).json(response.data); // Maneja la respuesta aquí
         })
         .catch(error => {
