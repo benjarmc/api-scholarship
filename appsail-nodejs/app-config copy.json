@@ -1,6 +1,6 @@
 {
 	"command": "node index.js",
-	"build_path": "/Users/benjarmc/localhost/node/scholarship-api/appsail-nodejs",
+	"build_path": "/Users/benjaminmontes/localhost/httpd/backend/scholarship-api/appsail-nodejs",
 	"stack": "node16",
 	"env_variables": {},
 	"memory": 256,

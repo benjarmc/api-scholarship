@@ -156,8 +156,10 @@ exports.saveProfileImage = async (req, res) => {
         const url = 'https://api.catalyst.zoho.com/baas/v1/project/27625000000009004/folder/27625000000169149/file';
         const headers = {
             'Authorization': 'Zoho-oauthtoken ' + token,
-            'Environment': process.env.ENVIRONMENT,
-            'Accept': 'application/vnd.catalyst.v2+json'
+            'Accept': 'application/vnd.catalyst.v2+json',
+            ...(process.env.ENVIRONMENT && process.env.ENVIRONMENT !== 'development' && {
+                'Environment': process.env.ENVIRONMENT
+            })
         };
 
         const response = await axios.post(`${url}`, formData, { headers })
@@ -230,7 +232,9 @@ exports.deleteFile = async (fileId) => {
     const url = 'https://api.catalyst.zoho.com/baas/v1/project/27625000000009004/folder/27625000000169149/file/' + fileId;
     const headers = {
         'Authorization': 'Zoho-oauthtoken ' + token,
-        'Environment': process.env.ENVIRONMENT,
+        ...(process.env.ENVIRONMENT && process.env.ENVIRONMENT !== 'development' && {
+            'Environment': process.env.ENVIRONMENT
+        })
     };
 
     const response = await axios.delete(`${url}`, { headers })
